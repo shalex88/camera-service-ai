@@ -1,0 +1,85 @@
+@startuml sequence_diagram
+skinparam backgroundColor #FFFFFF
+
+title Camera Control Service - Sequence Diagram (SetZoom Operation)
+
+actor "System Integrator" as client
+participant "GrpcServer" as grpc
+participant "CameraService" as service
+participant "CameraController" as controller
+participant "Camera Hardware" as camera
+participant "StatusPoller" as poller
+
+== Zoom Control Operation ==
+
+client -> grpc : SetZoom(zoom_level=5.0)
+activate grpc
+
+grpc -> service : setZoom(5.0)
+activate service
+
+service -> service : validateZoomLevel(5.0)
+note right : Check bounds\n(e.g., 1.0-10.0)
+
+alt validation success
+    service -> controller : setZoom(5.0)
+    activate controller
+
+    controller -> controller : ensureConnection()
+
+    alt connection ok
+        controller -> camera : ZOOM_SET:5.0
+        activate camera
+
+        camera -> camera : adjust_zoom_hardware()
+        camera --> controller : OK:ZOOM:4.98
+        deactivate camera
+
+        controller --> service : Result<4.98>
+        deactivate controller
+
+        service -> service : updateZoomCache(4.98)
+        service --> grpc : Result<4.98>
+        deactivate service
+
+        grpc --> client : SetZoomResponse{\n  success=true,\n  actual_zoom_level=4.98\n}
+        deactivate grpc
+
+    else connection failed
+        controller --> service : Result<"Connection failed">
+        service --> grpc : Result<"Connection failed">
+        grpc --> client : SetZoomResponse{\n  success=false,\n  error_message="Connection failed"\n}
+    end
+
+else validation failed
+    service --> grpc : Result<"Invalid zoom level">
+    grpc --> client : SetZoomResponse{\n  success=false,\n  error_message="Invalid zoom level"\n}
+end
+
+== Background Status Polling ==
+
+loop every 5 seconds
+    poller -> service : getCameraStatus()
+    activate service
+
+    service -> controller : getStatus()
+    activate controller
+
+    controller -> camera : STATUS_GET
+    camera --> controller : STATUS:CONNECTED:4.98:85.2:NO_ERROR
+
+    controller --> service : CameraStatus{...}
+    deactivate controller
+
+    service --> poller : CameraStatus{...}
+    deactivate service
+
+    poller -> poller : notifySubscribers()
+
+    note right of poller
+        Broadcast to all
+        StatusStream clients
+    end note
+end
+
+@enduml

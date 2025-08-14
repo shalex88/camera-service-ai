@@ -1,0 +1,100 @@
+@startuml system_architecture
+skinparam backgroundColor #FFFFFF
+skinparam componentStyle rectangle
+
+title Camera Control Service - System Architecture
+
+package "Client Applications" {
+    [System Integrator App] as client1
+    [Monitoring Dashboard] as client2
+    [Control Interface] as client3
+}
+
+package "Camera Control Service" {
+
+    package "gRPC Server Layer" {
+        [GrpcServer] as grpc
+        note right of grpc
+            - SetZoom/GetZoom
+            - SetFocus/GetFocus
+            - StatusStream
+        end note
+    }
+
+    package "Core Service Layer" {
+        [CameraService] as service
+        note right of service
+            - Business logic
+            - Validation
+            - Caching
+            - Thread safety
+        end note
+    }
+
+    package "Communication Layer" {
+        [CameraController] as controller
+        note right of controller
+            - Ethernet communication
+            - TCP socket management
+            - Connection handling
+            - Error recovery
+        end note
+    }
+
+    package "Status Monitoring" {
+        [StatusPoller] as poller
+        note right of poller
+            - Periodic polling (5s)
+            - Status broadcasting
+            - Change detection
+        end note
+    }
+
+    package "Utilities" {
+        [Config] as config
+        [Logger] as logger
+        note right of logger
+            - spdlog integration
+            - Performance metrics
+            - Error logging
+        end note
+    }
+}
+
+package "Network Infrastructure" {
+    [Ethernet Switch] as switch
+}
+
+package "Camera Hardware" {
+    [IP Camera] as camera
+    note right of camera
+        - Zoom control
+        - Focus control
+        - Status reporting
+    end note
+}
+
+' Client connections
+client1 --> grpc : gRPC calls
+client2 --> grpc : StatusStream
+client3 --> grpc : Control commands
+
+' Internal service flow
+grpc --> service : Request handling
+service --> controller : Camera operations
+service --> poller : Status updates
+poller --> service : Status changes
+service --> grpc : Response/Stream
+
+' External connections
+controller --> switch : TCP/Ethernet
+switch --> camera : Camera protocol
+
+' Utility usage
+service --> config : Configuration
+service --> logger : Logging
+controller --> logger : Communication logs
+poller --> logger : Status logs
+grpc --> logger : Request logs
+
+@enduml

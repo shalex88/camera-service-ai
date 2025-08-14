@@ -1,0 +1,100 @@
+@startuml component_diagram
+skinparam backgroundColor #FFFFFF
+
+title Camera Control Service - Component Diagram
+
+package "Camera Control Service Process" {
+
+    package "Presentation Layer" {
+        component "gRPC Service Implementation" as grpc_impl
+
+        note right of grpc_impl
+            - Implements CameraService.proto
+            - Input validation
+            - Error code mapping
+            - Response formatting
+        end note
+    }
+
+    package "Business Logic Layer" {
+        component "Camera Service Core" as service_core
+
+        component "Status Monitoring" as status_monitor
+
+        note right of service_core
+            - Request validation
+            - Business rules
+            - Caching logic
+            - Thread synchronization
+        end note
+
+        note right of status_monitor
+            - Periodic polling
+            - Change detection
+            - Event broadcasting
+            - Timer management
+        end note
+    }
+
+    package "Infrastructure Layer" {
+        component "Camera Communication" as camera_comm
+
+        component "Configuration Manager" as config_mgr
+
+        component "Logging System" as logging
+
+        note right of camera_comm
+            - TCP socket management
+            - Protocol implementation
+            - Connection pooling
+            - Error recovery
+        end note
+
+        note right of config_mgr
+            - Settings management
+            - Environment variables
+            - Configuration files
+        end note
+
+        note right of logging
+            - Structured logging
+            - Performance metrics
+            - Error tracking
+            - Log rotation
+        end note
+    }
+}
+
+package "External Systems" {
+    component "Physical Camera" as camera
+    component "Client Applications" as clients
+    component "Configuration Files" as config_files
+    component "Log Storage" as log_storage
+
+    note right of camera
+        - Hardware camera device
+        - Ethernet interface
+        - Zoom/Focus motors
+        - Status sensors
+    end note
+}
+
+' Connections between components
+clients --> grpc_impl : "gRPC Calls"
+grpc_impl --> service_core : "Business Logic"
+service_core --> camera_comm : "Camera Commands"
+camera_comm --> camera : "TCP/Ethernet"
+
+status_monitor --> camera_comm : "Status Queries"
+status_monitor --> grpc_impl : "Status Updates"
+
+config_mgr --> config_files : "Read Config"
+service_core --> config_mgr : "Get Settings"
+
+grpc_impl --> logging : "Request Logs"
+service_core --> logging : "Business Logs"
+camera_comm --> logging : "Communication Logs"
+status_monitor --> logging : "Monitor Logs"
+logging --> log_storage : "Store Logs"
+
+@enduml

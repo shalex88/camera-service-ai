@@ -1,0 +1,88 @@
+@startuml deployment_diagram
+skinparam backgroundColor #FFFFFF
+
+title Camera Control Service - Deployment Diagram
+
+node "Embedded Linux Device" {
+    artifact "camera_control_service" as service_exe
+
+    package "Runtime Environment" {
+        component "gRPC Server\n(Port 50051)" as grpc_runtime
+        component "Status Poller\n(5s interval)" as poller_runtime
+        component "Camera Controller\n(TCP Client)" as controller_runtime
+        component "spdlog Logger" as logger_runtime
+    }
+
+    file "config.json" as config_file
+    file "service.log" as log_file
+
+    service_exe --> grpc_runtime
+    service_exe --> poller_runtime
+    service_exe --> controller_runtime
+    service_exe --> logger_runtime
+    service_exe --> config_file : reads
+    logger_runtime --> log_file : writes
+}
+
+cloud "Network Infrastructure" {
+    node "Ethernet Switch" as switch
+}
+
+node "IP Camera Device" {
+    component "Camera Firmware" as camera_fw
+    component "Zoom Motor Controller" as zoom_hw
+    component "Focus Motor Controller" as focus_hw
+    component "Network Interface\n(TCP Server)" as camera_net
+
+    camera_fw --> zoom_hw
+    camera_fw --> focus_hw
+    camera_fw --> camera_net
+}
+
+node "Client Workstation 1" {
+    artifact "monitoring_app.exe" as monitor_app
+    component "gRPC Client" as grpc_client1
+    monitor_app --> grpc_client1
+}
+
+node "Client Workstation 2" {
+    artifact "control_interface.exe" as control_app
+    component "gRPC Client" as grpc_client2
+    control_app --> grpc_client2
+}
+
+node "Integration System" {
+    artifact "system_integrator.exe" as integrator_app
+    component "gRPC Client" as grpc_client3
+    integrator_app --> grpc_client3
+}
+
+' Network connections
+grpc_client1 --> switch : gRPC over TCP
+grpc_client2 --> switch : gRPC over TCP
+grpc_client3 --> switch : gRPC over TCP
+switch --> grpc_runtime : Port 50051
+
+controller_runtime --> switch : TCP
+switch --> camera_net : Camera Protocol
+
+' Protocols and ports
+note top of grpc_runtime
+    Protocol: gRPC/HTTP2
+    Port: 50051
+    Security: None (internal network)
+end note
+
+note top of camera_net
+    Protocol: Custom TCP
+    Port: 8080
+    Commands: ZOOM_SET, FOCUS_SET, STATUS_GET
+end note
+
+note bottom of switch
+    Network: 192.168.1.0/24
+    Camera IP: 192.168.1.100
+    Service IP: 192.168.1.50
+end note
+
+@enduml

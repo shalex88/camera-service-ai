@@ -1,0 +1,168 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+
+title Camera Control Service - Class Diagram
+
+package "Generated gRPC Code" {
+    class CameraServiceGrpc {
+        +SetZoom(request, response) : Status
+        +GetZoom(request, response) : Status
+        +SetFocus(request, response) : Status
+        +GetFocus(request, response) : Status
+        +StatusStream(request, writer) : Status
+    }
+
+    class SetZoomRequest {
+        +zoom_level : float
+    }
+
+    class SetZoomResponse {
+        +success : bool
+        +error_message : string
+        +actual_zoom_level : float
+    }
+
+    class CameraStatus {
+        +connection_status : ConnectionStatus
+        +current_zoom_level : float
+        +current_focus_level : float
+        +error_code : CameraErrorCode
+        +error_message : string
+        +timestamp : int64
+        +camera_model : string
+        +firmware_version : string
+    }
+}
+
+package "Core Implementation" {
+    class GrpcServer {
+        -server_ : std::unique_ptr<grpc::Server>
+        -camera_service_ : std::shared_ptr<CameraService>
+        -status_poller_ : std::shared_ptr<StatusPoller>
+
+        +GrpcServer(service, poller)
+        +start() : bool
+        +stop() : void
+        +waitForShutdown() : void
+        -setupServer() : void
+    }
+
+    class CameraService {
+        -camera_controller_ : std::shared_ptr<CameraController>
+        -config_ : std::shared_ptr<Config>
+        -logger_ : std::shared_ptr<spdlog::logger>
+        -mutex_ : std::mutex
+        -zoom_cache_ : float
+        -focus_cache_ : float
+
+        +CameraService(controller, config)
+        +setZoom(level : float) : Result<float>
+        +getZoom() : Result<float>
+        +setFocus(level : float) : Result<float>
+        +getFocus() : Result<float>
+        +getCameraStatus() : Result<CameraStatus>
+        +shutdown() : void
+        -validateZoomLevel(level : float) : bool
+        -validateFocusLevel(level : float) : bool
+    }
+
+    class CameraController {
+        -socket_ : std::unique_ptr<TcpSocket>
+        -camera_ip_ : std::string
+        -camera_port_ : int
+        -connection_timeout_ : std::chrono::seconds
+        -logger_ : std::shared_ptr<spdlog::logger>
+        -connected_ : std::atomic<bool>
+
+        +CameraController(ip, port, timeout)
+        +connect() : bool
+        +disconnect() : void
+        +isConnected() : bool
+        +setZoom(level : float) : Result<float>
+        +getZoom() : Result<float>
+        +setFocus(level : float) : Result<float>
+        +getFocus() : Result<float>
+        +getStatus() : Result<CameraStatus>
+        -sendCommand(cmd : string) : Result<string>
+        -handleReconnection() : void
+    }
+
+    class StatusPoller {
+        -camera_service_ : std::weak_ptr<CameraService>
+        -polling_thread_ : std::thread
+        -polling_interval_ : std::chrono::seconds
+        -running_ : std::atomic<bool>
+        -status_subscribers_ : std::vector<StatusCallback>
+        -mutex_ : std::mutex
+
+        +StatusPoller(service, interval)
+        +start() : void
+        +stop() : void
+        +pause() : void
+        +resume() : void
+        +addStatusSubscriber(callback : StatusCallback) : void
+        -pollLoop() : void
+        -notifySubscribers(status : CameraStatus) : void
+    }
+
+    class Config {
+        -camera_ip_ : std::string
+        -camera_port_ : int
+        -grpc_port_ : int
+        -polling_interval_ : int
+        -log_level_ : std::string
+
+        +Config()
+        +loadFromFile(path : string) : bool
+        +getCameraIp() : string
+        +getCameraPort() : int
+        +getGrpcPort() : int
+        +getPollingInterval() : int
+        +getLogLevel() : string
+    }
+}
+
+package "Utility Classes" {
+    class TcpSocket {
+        -socket_fd_ : int
+        -connected_ : bool
+
+        +TcpSocket()
+        +connect(ip : string, port : int) : bool
+        +disconnect() : void
+        +send(data : string) : bool
+        +receive() : Result<string>
+        +isConnected() : bool
+    }
+
+    class "Result<T>" as ResultT {
+        -value_ : T
+        -error_ : std::optional<string>
+
+        +Result(value : T)
+        +Result(error : string)
+        +isSuccess() : bool
+        +getValue() : T
+        +getError() : string
+    }
+}
+
+' Relationships
+GrpcServer --> CameraService : uses
+GrpcServer --> StatusPoller : uses
+CameraService --> CameraController : uses
+CameraService --> Config : uses
+StatusPoller --> CameraService : weak reference
+CameraController --> TcpSocket : uses
+CameraController --> ResultT : returns
+CameraService --> ResultT : returns
+
+' gRPC inheritance
+GrpcServer --|> CameraServiceGrpc : implements
+
+' Message relationships
+CameraServiceGrpc --> SetZoomRequest : receives
+CameraServiceGrpc --> SetZoomResponse : returns
+CameraServiceGrpc --> CameraStatus : streams
+
+@enduml

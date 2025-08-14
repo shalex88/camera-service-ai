@@ -12,7 +12,7 @@ if(NOT DEFINED CMAKE_TOOLCHAIN_FILE)
         GIT_TAG master
     )
     FetchContent_MakeAvailable(vcpkg)
-    
+
     # Set the toolchain file
     set(CMAKE_TOOLCHAIN_FILE ${vcpkg_SOURCE_DIR}/scripts/buildsystems/vcpkg.cmake
         CACHE STRING "Vcpkg toolchain file")
@@ -56,5 +56,5 @@ add_subdirectory(src)
 option(BUILD_TESTING "Build tests" ON)
 if(BUILD_TESTING)
     enable_testing()
-    # add_subdirectory(test) # Will be uncommented when test directory is created
+    add_subdirectory(test)
 endif()

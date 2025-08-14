@@ -5,6 +5,7 @@
   "description": "Camera Control Service with gRPC interface",
   "dependencies": [
     "grpc",
-    "protobuf"
+    "protobuf",
+    "gtest"
   ]
 }
