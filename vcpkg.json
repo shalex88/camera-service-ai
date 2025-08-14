@@ -3,5 +3,8 @@
   "name": "camera-control-service",
   "version": "1.0.0",
   "description": "Camera Control Service with gRPC interface",
-  "dependencies": []
+  "dependencies": [
+    "grpc",
+    "protobuf"
+  ]
 }

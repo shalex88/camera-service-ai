@@ -1,0 +1,108 @@
+syntax = "proto3";
+
+package camera_service;
+
+// Request message for setting camera zoom level
+message SetZoomRequest {
+  float zoom_level = 1;  // Zoom level (e.g., 1.0 to 10.0)
+}
+
+// Response message for zoom setting operation
+message SetZoomResponse {
+  bool success = 1;           // Operation success status
+  string error_message = 2;   // Error description if success is false
+  float actual_zoom_level = 3; // The actual zoom level set by the camera
+}
+
+// Request message for getting camera zoom level
+message GetZoomRequest {
+  // Empty request - no parameters needed
+}
+
+// Response message for zoom retrieval operation
+message GetZoomResponse {
+  bool success = 1;           // Operation success status
+  string error_message = 2;   // Error description if success is false
+  float zoom_level = 3;       // Current zoom level
+}
+
+// Request message for setting camera focus level
+message SetFocusRequest {
+  float focus_level = 1;  // Focus level (e.g., 0.0 to 100.0)
+}
+
+// Response message for focus setting operation
+message SetFocusResponse {
+  bool success = 1;             // Operation success status
+  string error_message = 2;     // Error description if success is false
+  float actual_focus_level = 3; // The actual focus level set by the camera
+}
+
+// Request message for getting camera focus level
+message GetFocusRequest {
+  // Empty request - no parameters needed
+}
+
+// Response message for focus retrieval operation
+message GetFocusResponse {
+  bool success = 1;           // Operation success status
+  string error_message = 2;   // Error description if success is false
+  float focus_level = 3;      // Current focus level
+}
+
+// Enumeration for camera connection status
+enum ConnectionStatus {
+  UNKNOWN = 0;        // Unknown connection state
+  CONNECTED = 1;      // Camera is connected and responsive
+  DISCONNECTED = 2;   // Camera is disconnected
+  CONNECTING = 3;     // Currently attempting to connect
+  ERROR = 4;          // Connection error state
+}
+
+// Enumeration for camera error codes
+enum CameraErrorCode {
+  NO_ERROR = 0;              // No error
+  NETWORK_TIMEOUT = 1;       // Network communication timeout
+  NETWORK_UNREACHABLE = 2;   // Camera network unreachable
+  INVALID_ZOOM_RANGE = 3;    // Zoom level out of valid range
+  INVALID_FOCUS_RANGE = 4;   // Focus level out of valid range
+  CAMERA_HARDWARE_ERROR = 5; // Camera hardware malfunction
+  COMMUNICATION_ERROR = 6;   // General communication error
+  AUTHENTICATION_ERROR = 7;  // Camera authentication failed
+  BUSY = 8;                  // Camera is busy processing another request
+}
+
+// Comprehensive camera status message for periodic polling
+message CameraStatus {
+  ConnectionStatus connection_status = 1;  // Current connection state
+  float current_zoom_level = 2;            // Current zoom level
+  float current_focus_level = 3;           // Current focus level
+  CameraErrorCode error_code = 4;          // Current error code
+  string error_message = 5;                // Human-readable error description
+  int64 timestamp = 6;                     // Unix timestamp of status update
+  string camera_model = 7;                 // Camera model identifier
+  string firmware_version = 8;             // Camera firmware version
+}
+
+// Request message for status streaming
+message StatusStreamRequest {
+  int32 polling_interval_seconds = 1;  // Polling interval in seconds (default: 5)
+}
+
+// gRPC service definition for Camera Control Service
+service CameraService {
+  // Set camera zoom level
+  rpc SetZoom(SetZoomRequest) returns (SetZoomResponse);
+
+  // Get current camera zoom level
+  rpc GetZoom(GetZoomRequest) returns (GetZoomResponse);
+
+  // Set camera focus level
+  rpc SetFocus(SetFocusRequest) returns (SetFocusResponse);
+
+  // Get current camera focus level
+  rpc GetFocus(GetFocusRequest) returns (GetFocusResponse);
+
+  // Stream periodic camera status updates (server streaming)
+  rpc StatusStream(StatusStreamRequest) returns (stream CameraStatus);
+}

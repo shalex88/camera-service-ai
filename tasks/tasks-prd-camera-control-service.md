@@ -32,7 +32,7 @@
 
 ## Tasks
 
-- [ ] 1.0 Setup Build Environment and Project Structure
+- [x] 1.0 Setup Build Environment and Project Structure
   - [x] 1.1 Create root CMakeLists.txt with C++20 standard and GCC compiler requirements
   - [x] 1.2 Create blank vcpkg.json manifest file (dependencies will be added in later stages)
   - [x] 1.3 Configure CMake to use vcpkg in manifest mode
@@ -41,14 +41,14 @@
   - [x] 1.6 Verify build environment by creating a simple "Hello World" main.cpp
   - [x] 1.7 Test basic CMake configuration without external dependencies
 
-- [ ] 2.0 Define gRPC Protocol Interface
-  - [ ] 2.1 Add grpc and protobuf dependencies to vcpkg.json
-  - [ ] 2.2 Create proto/camera_service.proto with message definitions for zoom/focus requests and responses
-  - [ ] 2.3 Define CameraStatus message with connection status, zoom level, focus level, and error codes
-  - [ ] 2.4 Define CameraService gRPC service with SetZoom, GetZoom, SetFocus, GetFocus methods
-  - [ ] 2.5 Add StatusStream method for periodic status updates via server streaming
-  - [ ] 2.6 Configure CMake to generate C++ code from protobuf definitions
-  - [ ] 2.7 Verify protobuf compilation and generated files
+- [x] 2.0 Define gRPC Protocol Interface
+  - [x] 2.1 Add grpc and protobuf dependencies to vcpkg.json
+  - [x] 2.2 Create proto/camera_service.proto with message definitions for zoom/focus requests and responses
+  - [x] 2.3 Define CameraStatus message with connection status, zoom level, focus level, and error codes
+  - [x] 2.4 Define CameraService gRPC service with SetZoom, GetZoom, SetFocus, GetFocus methods
+  - [x] 2.5 Add StatusStream method for periodic status updates via server streaming
+  - [x] 2.6 Configure CMake to generate C++ code from protobuf definitions
+  - [x] 2.7 Verify protobuf compilation and generated files
 
 - [ ] 3.0 Implement Camera Communication Layer
   - [ ] 3.1 Create CameraController class header with interface for camera operations

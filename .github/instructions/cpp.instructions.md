@@ -28,3 +28,5 @@ Use CamelCase for class names
 Use Stroustrup style for C++ code
 
 Don't use raw pointers, use smart pointers instead
+
+Use Result<T, E> for error handling

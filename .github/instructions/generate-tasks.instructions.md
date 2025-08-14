@@ -50,6 +50,9 @@ The generated task list _must_ follow this structure:
 - Create blank dependency manifest files during setup and add specific dependencies only when the implementation stage requires them.
 - The build environment setup must include creating and successfully building a simple "Hello World" application to verify the build system configuration.
 - Unit tests should be placed in in a `/test/` directory.
+- Documentation creation is mandatory and must be implemented as a dedicated stage after protocol/interface definition but before core implementation begins.
+- Required documentation must include: system_architecture.puml (high-level overview with external integrations), component_diagram.puml (internal modules and dependencies), class_diagram.puml (detailed class structure and key methods), sequence_diagram.puml (critical interaction flows), and deployment_diagram.puml (infrastructure and physical deployment).
+- All PlantUML diagrams must be validated using `plantuml -failfast` before generating final PNG documentation.
 
 ## Tasks
 

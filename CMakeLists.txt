@@ -1,6 +1,28 @@
 # Follows C++ guidelines
 cmake_minimum_required(VERSION 3.20)
 
+# Configure vcpkg integration before project() call
+# Download and install vcpkg if not already available
+if(NOT DEFINED CMAKE_TOOLCHAIN_FILE)
+    # Download vcpkg
+    include(FetchContent)
+    FetchContent_Declare(
+        vcpkg
+        GIT_REPOSITORY https://github.com/Microsoft/vcpkg.git
+        GIT_TAG master
+    )
+    FetchContent_MakeAvailable(vcpkg)
+    
+    # Set the toolchain file
+    set(CMAKE_TOOLCHAIN_FILE ${vcpkg_SOURCE_DIR}/scripts/buildsystems/vcpkg.cmake
+        CACHE STRING "Vcpkg toolchain file")
+endif()
+
+# Enable vcpkg manifest mode
+set(VCPKG_MANIFEST_MODE ON)
+set(VCPKG_MANIFEST_DIR ${CMAKE_CURRENT_SOURCE_DIR})
+set(VCPKG_MANIFEST_INSTALL ON)
+
 project(CameraControlService
     VERSION 1.0.0
     DESCRIPTION "Camera Control Service with gRPC interface"
@@ -22,18 +44,12 @@ set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wextra -Wpedantic")
 set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -g -O0")
 set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -O3")
 
-# Configure vcpkg integration
-if(DEFINED ENV{VCPKG_ROOT})
-    set(CMAKE_TOOLCHAIN_FILE "$ENV{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake"
-        CACHE STRING "Vcpkg toolchain file")
-endif()
-
-# Enable vcpkg manifest mode
-set(VCPKG_MANIFEST_MODE ON)
-set(VCPKG_MANIFEST_DIR ${CMAKE_CURRENT_SOURCE_DIR})
-set(VCPKG_MANIFEST_INSTALL ON)
+# Find required packages
+find_package(Protobuf REQUIRED)
+find_package(gRPC REQUIRED)
 
 # Add subdirectories
+add_subdirectory(proto)
 add_subdirectory(src)
 
 # Enable testing and add test subdirectory when tests are created
